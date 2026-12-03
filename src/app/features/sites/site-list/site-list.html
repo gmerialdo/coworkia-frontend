@@ -1,0 +1,41 @@
+<main class="site-page">
+  <header class="page-header">
+    <h1>Bienvenue chez Coworkia</h1>
+    <p>
+      Choisissez un établissement pour consulter les espaces de travail.
+    </p>
+  </header>
+  <section aria-labelledby="sites-title">
+    <h2 id="sites-title">Nos établissements</h2>
+    @if (isLoading) {
+      <output aria-live="polite">
+        Chargement des établissements...
+      </output>
+    }
+    @if (errorMessage) {
+      <p role="alert">
+        {{ errorMessage }}
+      </p>
+    }
+    @if (!isLoading && !errorMessage) {
+      <div class="site-list">
+        @for (site of sites; track site.id) {
+          <article class="site-card">
+            <div class="site-info">
+              <h3>{{ site.name }}</h3>
+              <p>{{ site.address }}</p>
+            </div>
+            <button
+              type="button"
+              (click)="viewSite(site.id)"
+              [attr.aria-label]="'Consulter ' + site.name">
+              Consulter le site
+            </button>
+          </article>
+        } @empty {
+          <p>Aucun établissement disponible.</p>
+        }
+      </div>
+    }
+  </section>
+</main>

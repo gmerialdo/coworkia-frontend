@@ -1,0 +1,47 @@
+<main class="login-container">
+  <section class="login-card" aria-labelledby="login-title">
+    <h1>Coworkia</h1>
+    <h2 id="login-title">Connexion</h2>
+    <p>Accédez à votre espace de coworking</p>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      @if (errorMessage) {
+        <p class="error" role="alert">
+          {{ errorMessage }}
+        </p>
+      }
+      <div class="form-group">
+        <label for="username">Identifiant</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          required
+        />
+        @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+          <span class="error" role="alert">
+            L'identifiant est obligatoire.
+          </span>
+        }
+      </div>
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+        />
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <span class="error" role="alert">
+            Le mot de passe est obligatoire.
+          </span>
+        }
+      </div>
+      <button type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Connexion en cours...' : 'Se connecter' }}
+      </button>
+    </form>
+  </section>
+</main>

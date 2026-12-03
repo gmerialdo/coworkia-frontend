@@ -1,3 +1,46 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth-guard';
+import { roleGuard } from './core/guards/role-guard';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: 'login',
+    loadComponent: () => import('./features/auth/login/login').then(m => m.Login)
+  },
+  {
+    path: 'sites',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/sites/site-list/site-list').then(m => m.SiteList)
+  },
+  {
+    path: 'sites/:siteId',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/sites/site-detail/site-detail').then(m => m.SiteDetail)
+  },
+  {
+    path: 'sites/:siteId/zones/:zoneId',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/zones/zone-detail/zone-detail').then(m => m.ZoneDetail)
+  },
+  {
+    path: 'bookings',
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'ROLE_USER' },
+    loadComponent: () => import('./features/bookings/bookings').then(m => m.Bookings)
+  },
+  {
+    path: 'manager',
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'ROLE_MANAGER' },
+    loadComponent: () => import('./features/manager/manager').then(m => m.Manager)
+  },
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full'
+  },
+  {
+    path: '**',
+    redirectTo: 'login'
+  }
+];
