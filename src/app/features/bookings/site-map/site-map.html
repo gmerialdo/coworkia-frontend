@@ -1,0 +1,86 @@
+<main class="map-page">
+  <header class="page-header">
+    <h1>Paris République</h1>
+    <p>Plan des espaces de coworking</p>
+  </header>
+  @if (isLoading) {
+    <p aria-live="polite">Chargement du plan...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-message" role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+  @if (!isLoading && !errorMessage && !selectedZone) {
+    <section class="site-plan" aria-label="Plan des zones">
+      <div class="plan-grid">
+        @for (zone of zones; track zone.id) {
+          <button
+            type="button"
+            class="zone-card"
+            (click)="selectZone(zone)"
+            [attr.aria-label]="'Consulter la zone ' + zone.name"
+          >
+            <span class="zone-code">
+              {{ getZoneCode(zone.name) }}
+            </span>
+            <span class="zone-name">
+              {{ zone.name }}
+            </span>
+            @if (zone.description) {
+              <span class="zone-description">
+                {{ zone.description }}
+              </span>
+            }
+            <span class="zone-action">
+              Voir les espaces →
+            </span>
+          </button>
+        } @empty {
+          <p>Aucune zone disponible.</p>
+        }
+      </div>
+    </section>
+  }
+  @if (selectedZone) {
+    <section class="zone-details">
+      <button
+        type="button"
+        class="back-button"
+        (click)="clearSelection()"
+      >
+        ← Retour au plan
+      </button>
+      <header class="zone-header">
+        <span class="zone-code">
+          {{ getZoneCode(selectedZone.name) }}
+        </span>
+        <div>
+          <h2>{{ selectedZone.name }}</h2>
+          @if (selectedZone.description) {
+            <p>{{ selectedZone.description }}</p>
+          }
+        </div>
+      </header>
+      @if (isLoadingWorkspaces) {
+        <p aria-live="polite">Chargement des espaces...</p>
+      }
+      @if (!isLoadingWorkspaces && !errorMessage) {
+        <div class="workspace-grid">
+          @for (
+            workspace of workspacesByZone[selectedZone.id];
+            track workspace.id
+          ) {
+            <article class="workspace-card">
+              <span class="workspace-label">ESPACE</span>
+              <strong>{{ workspace.code }}</strong>
+            </article>
+          } @empty {
+            <p>Aucun espace disponible dans cette zone.</p>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

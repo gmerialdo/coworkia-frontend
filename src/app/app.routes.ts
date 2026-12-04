@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/sites/site-detail/site-detail').then(m => m.SiteDetail)
   },
   {
+    path: 'sites/:siteId/map',
+    canActivate: [authGuard],
+    loadComponent: () =>import('./features/bookings/site-map/site-map').then(m => m.SiteMap)
+  },
+  {
     path: 'sites/:siteId/zones/:zoneId',
     canActivate: [authGuard],
     loadComponent: () => import('./features/zones/zone-detail/zone-detail').then(m => m.ZoneDetail)
