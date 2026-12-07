@@ -1,1 +1,17 @@
-<p>bookings works!</p>
+<section class="booking-confirmation">
+  <h2>Confirmer votre réservation</h2>
+  <div class="booking-summary">
+    <p>Espace : <strong>{{ workspaceCode }}</strong></p>
+    <p>Date : <strong>{{ selectedDate }}</strong></p>
+    <p>Créneau : <strong>{{ selectedSlot === 'MORNING' ? 'Matin' : 'Après-midi' }}</strong></p>
+  </div>
+  @if (errorMessage) {
+    <p class="error-message" role="alert">{{ errorMessage }}</p>
+  }
+  @if (bookingSuccessMessage) {
+    <output class="success-message">{{ bookingSuccessMessage }}</output>
+  }
+  <button type="button" class="booking-confirm-button" (click)="confirmBooking()" [disabled]="isBookingSubmitting">
+    {{ isBookingSubmitting ? 'Réservation en cours...' : 'Confirmer la réservation' }}
+  </button>
+</section>

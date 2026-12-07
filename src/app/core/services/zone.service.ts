@@ -1,12 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-export interface Zone {
-  id: number;
-  name: string;
-  description: string;
-}
+import type { Zone } from '../../models/zone.model';
 
 @Injectable({providedIn: 'root'})
 export class ZoneService {

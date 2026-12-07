@@ -3,9 +3,3 @@ export interface Workspace {
   code: string;
   zoneId: number;
 }
-
-export interface WorkspaceAvailability {
-  workspaceId: number;
-  code: string;
-  available: boolean;
-}

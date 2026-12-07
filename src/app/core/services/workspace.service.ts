@@ -1,14 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import type { WorkspaceAvailability } from '../../models/availability.model';
+import type { Workspace } from '../../models/workspace.model';
 
-export interface Workspace {
-  id: number;
-  code: string;
-  zoneId: number;
-}
-
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class WorkspaceService {
 
   private readonly apiUrl = 'http://localhost:8080/api';
@@ -17,6 +13,23 @@ export class WorkspaceService {
 
   // récupération des espaces d'une zone
   getWorkspacesByZone(zoneId: number): Observable<Workspace[]> {
-    return this.http.get<Workspace[]>(`${this.apiUrl}/zones/${zoneId}/workspaces`);
+    return this.http.get<Workspace[]>(
+      `${this.apiUrl}/zones/${zoneId}/workspaces`
+    );
   }
+
+  // récupération des disponibilités d'un site
+  getAvailability(
+    siteId: number,
+    date: string,
+    slot: 'MORNING' | 'AFTERNOON'
+  ): Observable<WorkspaceAvailability[]> {
+    return this.http.get<WorkspaceAvailability[]>(
+      `${this.apiUrl}/sites/${siteId}/availability`,
+      {
+        params: { date, slot }
+      }
+    );
+  }
+
 }

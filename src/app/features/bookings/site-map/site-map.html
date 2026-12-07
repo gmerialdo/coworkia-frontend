@@ -3,39 +3,96 @@
     <h1>Paris République</h1>
     <p>Plan des espaces de coworking</p>
   </header>
+
+  <!-- Bouton réservation -->
+  <section class="booking-toggle">
+    @if (!isBookingMode) {
+      <button type="button" class="booking-button booking-button-open" (click)="toggleBooking()">
+        Réserver un espace
+        <span aria-hidden="true">+</span>
+      </button>
+    } @else {
+      <div class="booking-selection">
+        <div class="booking-selection-header">
+          <h2>Consulter les disponibilités</h2>
+          <button
+            type="button"
+            class="booking-button booking-button-close"
+            (click)="toggleBooking()"
+            title="Fermer la réservation"
+            aria-label="Fermer la réservation"
+          >-</button>
+        </div>
+        <div class="selection-form">
+          <div class="form-group">
+            <label for="booking-date">Date de réservation</label>
+            <input
+              id="booking-date"
+              type="date"
+              lang="fr-FR"
+              [min]="minDate"
+              [(ngModel)]="selectedDate"
+              (change)="onDateChange()"
+            />
+          </div>
+          <div class="form-group">
+            <label for="booking-slot">Créneau</label>
+            <select id="booking-slot" [(ngModel)]="selectedSlot" (change)="onSlotChange()">
+              <option [ngValue]="null">Choisir un créneau</option>
+              <option value="MORNING">Matin</option>
+              <option value="AFTERNOON">Après-midi</option>
+            </select>
+          </div>
+        </div>
+        <p class="selection-info" aria-live="polite">
+          @if (!selectedDate || !selectedSlot) {
+            Choisissez une date et un créneau.
+          } @else if (isLoadingAvailability) {
+            Actualisation des disponibilités...
+          } @else if (isAvailabilityLoaded) {
+            Disponibilités actualisées.
+          }
+        </p>
+      </div>
+    }
+  </section>
+
+  <!-- Chargement général -->
   @if (isLoading) {
     <p aria-live="polite">Chargement du plan...</p>
   }
 
+  <!-- Messages d'erreur -->
   @if (errorMessage) {
-    <p class="error-message" role="alert">
-      {{ errorMessage }}
-    </p>
+    <p class="error-message" role="alert">{{ errorMessage }}</p>
   }
+
+  <!-- Plan général des zones -->
   @if (!isLoading && !errorMessage && !selectedZone) {
     <section class="site-plan" aria-label="Plan des zones">
+      @if (isBookingMode) {
+        <div class="availability-legend" aria-label="Légende des disponibilités">
+          <span><span class="legend-dot available-dot"></span> Disponible</span>
+          <span><span class="legend-dot reserved-dot"></span> Réservé</span>
+        </div>
+      }
       <div class="plan-grid">
         @for (zone of zones; track zone.id) {
           <button
             type="button"
             class="zone-card"
             (click)="selectZone(zone)"
-            [attr.aria-label]="'Consulter la zone ' + zone.name"
+            [class.zone-available]="getZoneStatus(zone.id) === 'available'"
+            [class.zone-unavailable]="getZoneStatus(zone.id) === 'unavailable'"
+            [class.zone-unknown]="getZoneStatus(zone.id) === 'unknown'"
           >
-            <span class="zone-code">
-              {{ getZoneCode(zone.name) }}
-            </span>
-            <span class="zone-name">
-              {{ zone.name }}
-            </span>
-            @if (zone.description) {
-              <span class="zone-description">
-                {{ zone.description }}
-              </span>
+            <span class="zone-name">{{ zone.name }}</span>
+            <span class="zone-description">{{ getWorkspaceCount(zone.id) }} postes</span>
+            @if (isBookingMode && isLoadingAvailability) {
+              <span class="zone-availability">Actualisation...</span>
+            } @else if (isBookingMode && isAvailabilityLoaded) {
+              <span class="zone-availability">{{ getAvailableCount(zone.id) }} disponibles</span>
             }
-            <span class="zone-action">
-              Voir les espaces →
-            </span>
           </button>
         } @empty {
           <p>Aucune zone disponible.</p>
@@ -43,19 +100,12 @@
       </div>
     </section>
   }
+
+  <!-- Détail d'une zone -->
   @if (selectedZone) {
     <section class="zone-details">
-      <button
-        type="button"
-        class="back-button"
-        (click)="clearSelection()"
-      >
-        ← Retour au plan
-      </button>
+      <button type="button" class="back-button" (click)="clearSelection()">← Retour au plan</button>
       <header class="zone-header">
-        <span class="zone-code">
-          {{ getZoneCode(selectedZone.name) }}
-        </span>
         <div>
           <h2>{{ selectedZone.name }}</h2>
           @if (selectedZone.description) {
@@ -63,23 +113,59 @@
           }
         </div>
       </header>
-      @if (isLoadingWorkspaces) {
+      <!-- Chargement des espaces -->
+      @if (loadingWorkspacesByZone[selectedZone.id]) {
         <p aria-live="polite">Chargement des espaces...</p>
       }
-      @if (!isLoadingWorkspaces && !errorMessage) {
+      <!-- Chargement disponibilités -->
+      @if (isLoadingAvailability) {
+        <p aria-live="polite">Actualisation des disponibilités...</p>
+      }
+      <!-- Liste des espaces -->
+      @if (
+        !loadingWorkspacesByZone[selectedZone.id] &&
+        !isLoadingAvailability &&
+        workspacesByZone[selectedZone.id] !== undefined
+      ) {
         <div class="workspace-grid">
-          @for (
-            workspace of workspacesByZone[selectedZone.id];
-            track workspace.id
-          ) {
-            <article class="workspace-card">
+          @for (workspace of workspacesByZone[selectedZone.id]; track workspace.id) {
+            <button type="button" class="workspace-card"
+              [class.workspace-available]="isBookingMode && isAvailabilityLoaded && isWorkspaceAvailable(workspace.id)"
+              [class.workspace-reserved]="isBookingMode && isAvailabilityLoaded && !isWorkspaceAvailable(workspace.id)"
+              [class.workspace-selected]="selectedWorkspaceId === workspace.id"
+              [disabled]="!isBookingMode || !isAvailabilityLoaded || !isWorkspaceAvailable(workspace.id)"
+              (click)="selectWorkspace(workspace.id)"
+            >
               <span class="workspace-label">ESPACE</span>
               <strong>{{ workspace.code }}</strong>
-            </article>
+              @if (isBookingMode && isAvailabilityLoaded) {
+                @if (isWorkspaceAvailable(workspace.id)) {
+                  <span class="workspace-status">
+                    {{ selectedWorkspaceId === workspace.id
+                      ? 'Sélectionné'
+                      : 'Disponible' }}
+                  </span>
+                } @else {
+                  <span class="workspace-status">
+                    Réservé
+                  </span>
+                }
+              }
+            </button>
           } @empty {
             <p>Aucun espace disponible dans cette zone.</p>
           }
         </div>
+        @if (isBookingMode && selectedWorkspaceId !== null) {
+          <app-bookings
+            [siteId]="siteId"
+            [selectedDate]="selectedDate"
+            [selectedSlot]="selectedSlot"
+            [selectedWorkspaceId]="selectedWorkspaceId"
+            [workspaceCode]="getSelectedWorkspaceCode()"
+            (bookingCompleted)="onBookingCompleted()"
+          />
+        }
       }
     </section>
   }

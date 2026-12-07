@@ -1,14 +1,12 @@
-export type BookingSlot = 'MORNING' | 'AFTERNOON';
-
 export interface BookingRequest {
   workspaceId: number;
   startDate: string;
-  slot: BookingSlot;
+  slot: 'MORNING' | 'AFTERNOON';
 }
 
-export interface Booking {
+export interface BookingResponse {
   id: number;
   workspaceCode: string;
   startDate: string;
-  slot: BookingSlot;
+  slot: 'MORNING' | 'AFTERNOON';
 }

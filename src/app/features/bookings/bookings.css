@@ -1,0 +1,72 @@
+.booking-confirmation {
+  margin-top: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.booking-confirmation h2 {
+  margin: 0 0 18px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.booking-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-bottom: 22px;
+}
+
+.booking-summary p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.booking-summary strong {
+  color: #1e293b;
+  margin-left: 4px;
+}
+
+.booking-confirm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.booking-confirm-button:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.booking-confirm-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.booking-confirm-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.success-message {
+  color: #15803d;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 14px;
+}

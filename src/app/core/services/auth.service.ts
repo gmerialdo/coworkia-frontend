@@ -1,19 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-
-// correspondance avec LoginRequest.java du Backend
-export interface LoginRequest {
-  username: string;
-  password: string;
-}
-
-// correspondance avec LoginResponse.java du Backend
-export interface LoginResponse {
-  token: string;
-  tokenType: string;
-  role: string;
-}
+import type { LoginRequest, LoginResponse } from '../../models/auth.model';
 
 @Injectable({
   providedIn: 'root'

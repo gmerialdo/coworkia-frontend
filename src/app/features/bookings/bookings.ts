@@ -1,9 +1,76 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, Input, Output, EventEmitter } from '@angular/core';
+import { BookingService } from '../../core/services/booking.service';
+import type { BookingRequest } from '../../models/booking.model';
 
 @Component({
   selector: 'app-bookings',
+  standalone: true,
   imports: [],
   templateUrl: './bookings.html',
   styleUrl: './bookings.css',
 })
-export class Bookings {}
+export class Bookings {
+
+  private readonly bookingService = inject(BookingService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  @Input({ required: true }) siteId!: number;
+
+  @Input() selectedDate = '';
+
+  @Input() selectedSlot: 'MORNING' | 'AFTERNOON' | null = null;
+
+  @Input() selectedWorkspaceId: number | null = null;
+
+  @Input() workspaceCode = '';
+
+  @Output() availabilityRefreshRequested = new EventEmitter<void>();
+
+  isBookingSubmitting = false;
+  bookingSuccessMessage = '';
+  errorMessage = '';
+
+  // confirmation de la réservation
+  confirmBooking(): void {
+    if (
+      this.selectedWorkspaceId === null ||
+      !this.selectedDate ||
+      !this.selectedSlot ||
+      this.isBookingSubmitting
+    ) {
+      return;
+    }
+    const request: BookingRequest = {
+      workspaceId: this.selectedWorkspaceId,
+      startDate: this.selectedDate,
+      slot: this.selectedSlot
+    };
+    this.isBookingSubmitting = true;
+    this.errorMessage = '';
+    this.bookingSuccessMessage = '';
+    this.bookingService.createBooking(this.siteId, request).subscribe({
+      next: (response) => {
+        this.bookingSuccessMessage = `Réservation confirmée pour l'espace ${response.workspaceCode}.`;
+        this.isBookingSubmitting = false;
+        this.availabilityRefreshRequested.emit();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.isBookingSubmitting = false;
+        if (error.status === 400) {
+          this.errorMessage =
+            'La date ou les informations de réservation sont invalides.';
+        } else if (error.status === 403) {
+          this.errorMessage =
+            'Vous ne disposez pas des droits nécessaires pour réserver.';
+        } else if (error.status === 409) {
+          this.errorMessage = 'Cet espace vient d\'être réservé par un autre utilisateur. Veuillez en choisir un autre.';
+          this.availabilityRefreshRequested.emit();
+        } else {
+          this.errorMessage = 'Une erreur est survenue lors de la réservation.';
+        }
+        this.cdr.markForCheck();
+      }
+    });
+  }
+}
