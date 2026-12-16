@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, inject, Input, Output, EventEmitter } from '@angular/core';
+import { Router } from '@angular/router';
 import { BookingService } from '../../core/services/booking.service';
 import type { BookingRequest } from '../../models/booking.model';
 
@@ -13,6 +14,7 @@ export class Bookings {
 
   private readonly bookingService = inject(BookingService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly router = inject(Router);
 
   @Input({ required: true }) siteId!: number;
 
@@ -54,6 +56,7 @@ export class Bookings {
         this.isBookingSubmitting = false;
         this.availabilityRefreshRequested.emit();
         this.cdr.markForCheck();
+        void this.router.navigate(['/sites', this.siteId, 'my-bookings']);
       },
       error: (error) => {
         this.isBookingSubmitting = false;

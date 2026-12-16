@@ -15,13 +15,9 @@
       <div class="booking-selection">
         <div class="booking-selection-header">
           <h2>Consulter les disponibilités</h2>
-          <button
-            type="button"
-            class="booking-button booking-button-close"
-            (click)="toggleBooking()"
-            title="Fermer la réservation"
-            aria-label="Fermer la réservation"
-          >-</button>
+          <button type="button" class="booking-button booking-button-close" (click)="toggleBooking()" title="Fermer la réservation" aria-label="Fermer la réservation">
+            -
+          </button>
         </div>
         <div class="selection-form">
           <div class="form-group">
@@ -141,9 +137,7 @@
               @if (isBookingMode && isAvailabilityLoaded) {
                 @if (isWorkspaceAvailable(workspace.id)) {
                   <span class="workspace-status">
-                    {{ selectedWorkspaceId === workspace.id
-                      ? 'Sélectionné'
-                      : 'Disponible' }}
+                    {{ selectedWorkspaceId === workspace.id ? 'Sélectionné' : 'Disponible' }}
                   </span>
                 } @else {
                   <span class="workspace-status">

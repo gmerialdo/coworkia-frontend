@@ -1,0 +1,34 @@
+@if (isLoggedIn) {
+  <nav class="navbar" aria-label="Navigation principale">
+    <div class="navbar-brand">
+      Coworkia
+      @if (siteName) {
+        <span class="site-name"> | {{ siteName }}</span>
+      }
+    </div>
+    @if (siteId !== null) {
+      <div class="navbar-links">
+        <a [routerLink]="['/sites', siteId]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          Accueil
+        </a>
+        <a [routerLink]="['/sites', siteId, 'map']" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          Plan du site
+        </a>
+        <a [routerLink]="['/sites', siteId, 'map']" [queryParams]="{ mode: 'booking' }" routerLinkActive="active">
+          Réserver
+        </a>
+        <a [routerLink]="['/sites', siteId, 'my-bookings']" routerLinkActive="active">
+          Mes réservations
+        </a>
+      </div>
+    }
+    <div class="navbar-actions">
+      <a routerLink="/sites" class="change-site">
+        Changer de site
+      </a>
+      <button type="button" class="logout-button" (click)="logout()">
+        Déconnexion
+      </button>
+    </div>
+  </nav>
+}

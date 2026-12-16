@@ -28,10 +28,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/zones/zone-detail/zone-detail').then(m => m.ZoneDetail)
   },
   {
-    path: 'bookings',
+    path: 'sites/:siteId/my-bookings',
     canActivate: [authGuard, roleGuard],
     data: { role: 'ROLE_USER' },
-    loadComponent: () => import('./features/bookings/bookings').then(m => m.Bookings)
+    loadComponent: () =>import('./features/my-bookings/my-bookings').then(m => m.MyBookings)
   },
   {
     path: 'manager',

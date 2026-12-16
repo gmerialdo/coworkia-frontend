@@ -1,0 +1,74 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 5%;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.navbar-brand {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2563eb;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar-links,
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.navbar-links a,
+.change-site {
+  color: #374151;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 0;
+}
+
+.navbar-links a:hover,
+.change-site:hover,
+.navbar-links a.active {
+  color: #2563eb;
+}
+
+.navbar-links a.active {
+  border-bottom: 2px solid #2563eb;
+}
+
+.site-name {
+  color: #374151;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.logout-button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #ef4444;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: #dc2626;
+}
+
+@media (max-width: 750px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+  .navbar-links,
+  .navbar-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

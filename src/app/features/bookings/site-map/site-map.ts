@@ -1,5 +1,6 @@
-import { ChangeDetectorRef, Component, inject, Input, Output, EventEmitter, OnInit, numberAttribute } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { ZoneService } from '../../../core/services/zone.service';
 import { WorkspaceService } from '../../../core/services/workspace.service';
@@ -17,12 +18,13 @@ import { Bookings } from '../../../features/bookings/bookings';
   styleUrl: './site-map.css',
 })
 export class SiteMap implements OnInit {
+
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
   private readonly zoneService = inject(ZoneService);
   private readonly workspaceService = inject(WorkspaceService);
   private readonly availabilityService = inject(AvailabilityService);
-
-  @Input({ required: true, transform: numberAttribute }) siteId!: number;
+  siteId!: number;
 
   @Output() workspaceSelected = new EventEmitter<{
     workspaceId: number;
@@ -50,6 +52,20 @@ export class SiteMap implements OnInit {
   errorMessage = '';
 
   ngOnInit(): void {
+    this.siteId = Number(this.route.snapshot.paramMap.get('siteId'));
+    if (!Number.isSafeInteger(this.siteId) || this.siteId <= 0) {
+      this.errorMessage = 'Identifiant du site manquant ou invalide.';
+      return;
+    }
+    this.route.queryParamMap.subscribe(params => {
+      const mode = params.get('mode');
+      if (mode === 'booking' && !this.isBookingMode) {
+        this.isBookingMode = true;
+        this.loadAvailability();
+      } else if (mode !== 'booking' && this.isBookingMode) {
+        this.isBookingMode = false;
+      }
+    });
     const today = new Date();
     this.minDate = [
       today.getFullYear(),
@@ -112,7 +128,6 @@ export class SiteMap implements OnInit {
       }
     });
   }
-
   getSelectedWorkspaceCode(): string {
     if (this.selectedWorkspaceId === null || !this.selectedZone) {
       return '';
