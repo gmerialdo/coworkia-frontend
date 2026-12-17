@@ -17,9 +17,12 @@
     </header>
     <section class="dashboard-cards" aria-label="Indicateurs de gestion">
       <article class="dashboard-card">
-        <div class="card-icon" aria-hidden="true">📅</div>
-        <h2>Réservations</h2>
-        <p>Consulter les réservations présentes et futures du site.</p>
+        <a class="dashboard-card-link" [routerLink]="['/sites', site.id, 'manager', 'bookings']" aria-label="Consulter les réservations du site">
+          <div class="card-icon" aria-hidden="true">📅</div>
+          <h2>Réservations</h2>
+          <p>Consulter les réservations présentes et futures du site.</p>
+          <span class="card-action">Consulter les réservations →</span>
+        </a>
       </article>
       <article class="dashboard-card">
         <div class="card-icon" aria-hidden="true">📊</div>

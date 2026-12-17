@@ -1,12 +1,12 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SiteService } from '../../core/services/site.service';
 import type { Site } from '../../models/site.model';
 
 @Component({
   selector: 'app-manager',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './manager.html',
   styleUrl: './manager.css',
 })
