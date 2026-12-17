@@ -14,12 +14,19 @@
         <a [routerLink]="['/sites', siteId, 'map']" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           Plan du site
         </a>
-        <a [routerLink]="['/sites', siteId, 'map']" [queryParams]="{ mode: 'booking' }" routerLinkActive="active">
-          Réserver
-        </a>
-        <a [routerLink]="['/sites', siteId, 'my-bookings']" routerLinkActive="active">
-          Mes réservations
-        </a>
+        @if (!isManager) {
+          <a [routerLink]="['/sites', siteId, 'map']" [queryParams]="{ mode: 'booking' }" routerLinkActive="active">
+            Réserver
+          </a>
+          <a [routerLink]="['/sites', siteId, 'my-bookings']" routerLinkActive="active">
+            Mes réservations
+          </a>
+        }
+        @if (isManager) {
+          <a [routerLink]="['/sites', siteId, 'manager']" routerLinkActive="active">
+            Tableau de bord
+          </a>
+        }
       </div>
     }
     <div class="navbar-actions">

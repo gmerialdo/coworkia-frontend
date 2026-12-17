@@ -1,0 +1,65 @@
+<main class="manager-bookings">
+  <header class="page-header">
+    <span class="page-label">ESPACE MANAGER</span>
+    <h1>Réservations</h1>
+    <p>Consultez l'ensemble des réservations de votre établissement.</p>
+  </header>
+
+  @if (isLoading) {
+    <p role="status">Chargement des réservations...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-message" role="alert">{{ errorMessage }}</p>
+  }
+
+  @if (!isLoading && !errorMessage) {
+    <section class="bookings-section">
+      <div class="bookings-summary">
+        <h2>Liste des réservations</h2>
+        <span>{{ bookings.length }} réservation(s)</span>
+      </div>
+
+      @if (bookings.length === 0) {
+        <p class="empty-message">Aucune réservation pour ce site.</p>
+      } @else {
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Collaborateur</th>
+                <th>Zone</th>
+                <th>Espace</th>
+                <th>Date</th>
+                <th>Créneau</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (booking of bookings; track booking.id) {
+                <tr>
+                  <td>
+                    <div class="user-name">{{ booking.firstName }} {{ booking.lastName }}</div>
+                    <small>{{ booking.username }}</small>
+                  </td>
+
+                  <td>{{ booking.zoneName }}</td>
+
+                  <td>{{ booking.workspaceCode }}</td>
+
+                  <td>{{ booking.startDate | date: 'dd/MM/yyyy' }}</td>
+
+                  <td>
+                    <span class="slot-badge">
+                      {{ booking.slot === 'MORNING' ? 'Matin' : 'Après-midi' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

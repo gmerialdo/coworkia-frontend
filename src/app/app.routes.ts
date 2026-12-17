@@ -34,10 +34,16 @@ export const routes: Routes = [
     loadComponent: () =>import('./features/my-bookings/my-bookings').then(m => m.MyBookings)
   },
   {
-    path: 'manager',
+    path: 'sites/:siteId/manager',
     canActivate: [authGuard, roleGuard],
     data: { role: 'ROLE_MANAGER' },
     loadComponent: () => import('./features/manager/manager').then(m => m.Manager)
+  },
+  {
+    path: 'sites/:siteId/manager/bookings',
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'ROLE_MANAGER' },
+    loadComponent: () => import('./features/manager/bookings/manager-bookings').then(m => m.ManagerBookings)
   },
   {
     path: '',

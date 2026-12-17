@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BookingRequest, BookingResponse } from '../../models/booking.model';
+import { ManagerBooking } from '../../models/manager-booking.model';
 
 @Injectable({providedIn: 'root'})
 export class BookingService {

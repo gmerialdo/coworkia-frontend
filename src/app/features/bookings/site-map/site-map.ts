@@ -5,9 +5,12 @@ import { forkJoin, of } from 'rxjs';
 import { ZoneService } from '../../../core/services/zone.service';
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { AvailabilityService } from '../../../core/services/availability.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { SiteService } from '../../../core/services/site.service';
 import type { WorkspaceAvailability } from '../../../models/availability.model';
 import type { Workspace } from '../../../models/workspace.model';
 import type { Zone } from '../../../models/zone.model';
+import { Site } from '../../../models/site.model';
 import { Bookings } from '../../../features/bookings/bookings';
 
 @Component({
@@ -42,7 +45,10 @@ export class SiteMap implements OnInit {
   minDate = '';
   availabilityByWorkspaceId: { [workspaceId: number]: boolean } = {};
   private availabilityRequestId = 0;
-
+  private readonly siteService = inject(SiteService);
+  site: Site | null = null;
+  siteName = '';
+  isSiteVerified = false;
   isLoading = false;
   isLoadingWorkspaces = false;
   isLoadingAvailability = false;
@@ -50,6 +56,8 @@ export class SiteMap implements OnInit {
   isBookingMode = false;
   loadingWorkspacesByZone: { [zoneId: number]: boolean } = {};
   errorMessage = '';
+  isManager = false;
+  private readonly authService = inject(AuthService);
 
   ngOnInit(): void {
     this.siteId = Number(this.route.snapshot.paramMap.get('siteId'));
@@ -57,25 +65,34 @@ export class SiteMap implements OnInit {
       this.errorMessage = 'Identifiant du site manquant ou invalide.';
       return;
     }
-    this.route.queryParamMap.subscribe(params => {
-      const mode = params.get('mode');
-      if (mode === 'booking' && !this.isBookingMode) {
-        this.isBookingMode = true;
-        this.loadAvailability();
-      } else if (mode !== 'booking' && this.isBookingMode) {
-        this.isBookingMode = false;
-      }
-    });
     const today = new Date();
     this.minDate = [
       today.getFullYear(),
       String(today.getMonth() + 1).padStart(2, '0'),
       String(today.getDate()).padStart(2, '0')
     ].join('-');
-    this.loadZones();
+    // vérification des droits avant de charger les données du site
+    this.siteService.getSiteById(this.siteId).subscribe({
+      next: (site) => {
+        this.site = site;
+        this.siteName = site.name;
+        this.isManager = this.authService.getRole() === 'ROLE_MANAGER';
+        this.isSiteVerified = true;
+        // chargement uniquement après validation de l'accès
+        this.loadZones();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.errorMessage = error.status === 403 || error.status === 404 ? 'Vous n\'avez pas accès à ce site.' : 'Impossible de vérifier les droits d\'accès au site.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   toggleBooking(): void {
+    if (this.isManager) {
+      return;
+    }
     this.isBookingMode = !this.isBookingMode;
     if (!this.isBookingMode) {
       this.availabilityRequestId++;

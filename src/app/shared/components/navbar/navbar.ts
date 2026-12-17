@@ -51,6 +51,10 @@ export class Navbar {
     return this.authService.isAuthenticated();
   }
 
+  get isManager(): boolean {
+    return this.authService.getRole() === 'ROLE_MANAGER';
+  }
+
   logout(): void {
     this.authService.logout();
     void this.router.navigate(['/login']);

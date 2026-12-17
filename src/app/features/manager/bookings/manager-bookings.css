@@ -1,0 +1,134 @@
+.manager-bookings {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-label {
+  color: #789486;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.page-header h1 {
+  color: #263b35;
+  font-size: 28px;
+  margin: 12px 0;
+}
+
+.page-header p {
+  color: #66736d;
+  line-height: 1.6;
+}
+
+.bookings-section {
+  background: #ffffff;
+  border: 1px solid #e5e9e6;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.bookings-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.bookings-summary h2 {
+  color: #345b4b;
+  font-size: 19px;
+}
+
+.bookings-summary span {
+  color: #66736d;
+  font-size: 14px;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+thead {
+  background: #f5f8f6;
+}
+
+th {
+  color: #52645b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+th,
+td {
+  padding: 16px;
+  border-bottom: 1px solid #e9eeeb;
+  white-space: nowrap;
+}
+
+td {
+  color: #46564e;
+  font-size: 14px;
+}
+
+.user-name {
+  color: #263b35;
+  font-weight: 600;
+}
+
+td small {
+  display: block;
+  color: #87938c;
+  margin-top: 4px;
+}
+
+.slot-badge {
+  display: inline-block;
+  background: #edf4ef;
+  color: #345b4b;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.empty-message {
+  color: #66736d;
+  text-align: center;
+  padding: 32px;
+}
+
+.error-message {
+  color: #b42318;
+  background: #fef3f2;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .manager-bookings {
+    padding: 20px;
+  }
+
+  .bookings-section {
+    padding: 16px;
+  }
+
+  .bookings-summary {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+}

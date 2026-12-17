@@ -17,9 +17,11 @@
           formControlName="username"
           autocomplete="username"
           required
+          [attr.aria-invalid]="loginForm.controls.username.touched && loginForm.controls.username.invalid"
+          [attr.aria-describedby]="loginForm.controls.username.touched && loginForm.controls.username.invalid ? 'username-error' : null"
         />
         @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
-          <span class="error" role="alert">
+          <span id="username-error" class="error">
             L'identifiant est obligatoire.
           </span>
         }
@@ -32,9 +34,11 @@
           formControlName="password"
           autocomplete="current-password"
           required
+          [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+          [attr.aria-describedby]="loginForm.controls.password.touched && loginForm.controls.password.invalid ? 'password-error' : null"
         />
         @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
-          <span class="error" role="alert">
+          <span id="password-error" class="error">
             Le mot de passe est obligatoire.
           </span>
         }
@@ -42,6 +46,9 @@
       <button type="submit" [disabled]="isLoading">
         {{ isLoading ? 'Connexion en cours...' : 'Se connecter' }}
       </button>
+      <p class="visually-hidden" aria-live="polite">
+        {{ isLoading ? 'Connexion en cours...' : '' }}
+      </p>
     </form>
   </section>
 </main>

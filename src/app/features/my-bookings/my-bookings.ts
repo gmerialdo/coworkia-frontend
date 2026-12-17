@@ -46,8 +46,15 @@ export class MyBookings implements OnInit {
         this.cdr.markForCheck();
       },
       error: (error) => {
+        if (error.status === 403) {
+          this.errorMessage = "Vous n'avez pas accès à ce site.";
+        } else if (error.status === 401) {
+          this.errorMessage = "Votre session a expiré. Veuillez vous reconnecter.";
+        } else {
+          this.errorMessage =
+            "Impossible de récupérer vos réservations. Veuillez réessayer.";
+        }
         this.loading = false;
-        this.errorMessage = 'Impossible de récupérer vos réservations. Veuillez réessayer.';
         console.error('Erreur chargement réservations :', error);
         this.cdr.markForCheck();
       }

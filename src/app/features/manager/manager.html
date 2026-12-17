@@ -1,1 +1,36 @@
-<p>manager works!</p>
+<main class="manager-dashboard">
+  @if (isLoading) {
+    <p role="status">Chargement des informations du site...</p>
+  }
+  @if (errorMessage) {
+    <p class="error-message" role="alert">{{ errorMessage }}</p>
+  }
+  @if (site && !isLoading) {
+    <header class="dashboard-header">
+      <span class="dashboard-label">ESPACE MANAGER</span>
+      <h1>{{ site.name }}</h1>
+      <p class="site-address">{{ site.address }}</p>
+      <p>
+        Bienvenue dans votre espace de gestion Coworkia.
+        Retrouvez ici les principales informations de votre établissement.
+      </p>
+    </header>
+    <section class="dashboard-cards" aria-label="Indicateurs de gestion">
+      <article class="dashboard-card">
+        <div class="card-icon" aria-hidden="true">📅</div>
+        <h2>Réservations</h2>
+        <p>Consulter les réservations présentes et futures du site.</p>
+      </article>
+      <article class="dashboard-card">
+        <div class="card-icon" aria-hidden="true">📊</div>
+        <h2>Taux d'occupation</h2>
+        <p>Suivre le taux d'occupation actuel des espaces.</p>
+      </article>
+      <article class="dashboard-card">
+        <div class="card-icon" aria-hidden="true">📈</div>
+        <h2>Historique</h2>
+        <p>Consulter l'évolution du taux d'occupation.</p>
+      </article>
+    </section>
+  }
+</main>

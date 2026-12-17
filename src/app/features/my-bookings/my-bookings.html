@@ -1,16 +1,18 @@
 <main class="my-bookings">
-  <header class="page-header">
-    <h1>Mes réservations</h1>
-    <p>Retrouvez ici l'ensemble de vos réservations Coworkia.</p>
-  </header>
-  <nav class="booking-tabs" aria-label="Catégories de réservations">
-    <button type="button" class="tab-button" [class.active]="activeTab === 'upcoming'" [attr.aria-selected]="activeTab === 'upcoming'" role="tab" (click)="selectTab('upcoming')">
-      À venir ({{ upcomingBookings.length }})
-    </button>
-    <button type="button" class="tab-button" [class.active]="activeTab === 'past'" [attr.aria-selected]="activeTab === 'past'" role="tab" (click)="selectTab('past')">
-      Passées ({{ pastBookings.length }})
-    </button>
-  </nav>
+  @if (!errorMessage) {
+    <header class="page-header">
+      <h1>Mes réservations</h1>
+      <p>Retrouvez ici l'ensemble de vos réservations Coworkia.</p>
+    </header>
+    <nav class="booking-tabs" aria-label="Catégories de réservations">
+      <button type="button" class="tab-button" [class.active]="activeTab === 'upcoming'" [attr.aria-selected]="activeTab === 'upcoming'" role="tab" (click)="selectTab('upcoming')">
+        À venir ({{ upcomingBookings.length }})
+      </button>
+      <button type="button" class="tab-button" [class.active]="activeTab === 'past'" [attr.aria-selected]="activeTab === 'past'" role="tab" (click)="selectTab('past')">
+        Passées ({{ pastBookings.length }})
+      </button>
+    </nav>
+  }
   @if (loading) {
     <output class="message">
       Chargement de vos réservations...
@@ -19,9 +21,6 @@
   @if (errorMessage) {
     <div class="error-message" role="alert">
       {{ errorMessage }}
-      <button type="button" (click)="loadMyBookings()">
-        Réessayer
-      </button>
     </div>
   }
   @if (!loading && !errorMessage && bookings.length === 0) {
@@ -51,9 +50,11 @@
           </div>
           <p><strong>Zone :</strong> {{ booking.zoneName }}</p>
           <p><strong>Espace :</strong> {{ booking.workspaceCode }}</p>
-          <p> <strong>Date :</strong> {{ booking.startDate | date:'dd/MM/yyyy' }}</p>
+          <p><strong>Date :</strong> {{ booking.startDate | date:'dd/MM/yyyy' }}</p>
           <p><strong>Créneau :</strong> {{ booking.slot === 'MORNING' ? 'Matin' : 'Après-midi' }}</p>
-          <p class="booking-created">Réservée le : {{ booking.createdAt | date:'dd/MM/yyyy à HH:mm' }}</p>
+          <p class="booking-created">
+            Réservée le : {{ booking.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+          </p>
         </article>
       }
     </section>

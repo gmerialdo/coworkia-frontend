@@ -31,17 +31,20 @@ export class SiteDetail implements OnInit {
         this.isLoading = false;
         return;
       }
-      this.siteService.getSites().subscribe({
-        next: sites => {
-          this.site = sites.find(s => s.id === siteId) ?? null;
+      this.siteService.getSiteById(siteId).subscribe({
+        next: site => {
+          this.site = site;
           this.isLoading = false;
-          if (!this.site) {
-            this.errorMessage = 'Ce site est introuvable.';
-          }
           this.cdr.markForCheck();
         },
-        error: () => {
-          this.errorMessage = 'Impossible de charger les informations du site.';
+        error: (error) => {
+          if (error.status === 403) {
+            this.errorMessage = 'Vous n’avez pas accès à ce site.';
+          } else if (error.status === 401) {
+            this.errorMessage = 'Votre session a expiré. Veuillez vous reconnecter.';
+          } else {
+            this.errorMessage = 'Impossible de charger les informations du site.';
+          }
           this.isLoading = false;
           this.cdr.markForCheck();
         }
