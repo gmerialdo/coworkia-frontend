@@ -19,6 +19,9 @@ export class ManagerBookings implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   bookings: ManagerBooking[] = [];
+  upcomingBookings: ManagerBooking[] = [];
+  pastBookings: ManagerBooking[] = [];
+  activeTab: 'upcoming' | 'past' = 'upcoming';
   isLoading = true;
   errorMessage = '';
   currentSiteId: number | null = null;
@@ -27,7 +30,6 @@ export class ManagerBookings implements OnInit {
     this.route.paramMap.subscribe((params) => {
       const siteId = Number(params.get('siteId'));
       if (!Number.isSafeInteger(siteId) || siteId <= 0) {
-        this.bookings = [];
         this.errorMessage = 'Site invalide.';
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -42,9 +44,12 @@ export class ManagerBookings implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
     this.bookings = [];
+    this.upcomingBookings = [];
+    this.pastBookings = [];
     this.managerBookingService.getManagerBookings(siteId).subscribe({
       next: (bookings) => {
         this.bookings = bookings;
+        this.filterBookings();
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -66,6 +71,23 @@ export class ManagerBookings implements OnInit {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  private filterBookings(): void {
+    // Date du jour au format YYYY-MM-DD
+    const today = new Date();
+    const todayString =
+      `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    this.upcomingBookings = this.bookings
+      .filter(booking => booking.startDate >= todayString)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    this.pastBookings = this.bookings
+      .filter(booking => booking.startDate < todayString)
+      .sort((a, b) => b.startDate.localeCompare(a.startDate));
+  }
+
+  selectTab(tab: 'upcoming' | 'past'): void {
+    this.activeTab = tab;
   }
 
   retry(): void {

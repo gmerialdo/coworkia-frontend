@@ -2,7 +2,7 @@
   <header class="page-header">
     <span class="page-label">ESPACE MANAGER</span>
     <h1>Réservations</h1>
-    <p>Consultez l'ensemble des réservations de votre établissement.</p>
+    <p>Consultez les réservations présentes, futures et passées de votre établissement.</p>
   </header>
   @if (isLoading) {
     <p role="status" aria-live="polite">
@@ -21,53 +21,114 @@
     <section class="bookings-section" aria-labelledby="bookings-title">
       <div class="bookings-summary">
         <h2 id="bookings-title">Liste des réservations</h2>
-        <span aria-live="polite">
-          {{ bookings.length }} réservation(s)
-        </span>
+        <span>{{ bookings.length }} réservation(s) au total</span>
       </div>
-      @if (bookings.length === 0) {
-        <p class="empty-message">
-          Aucune réservation pour ce site.
-        </p>
-      } @else {
-        <div class="table-container">
-          <table>
-            <caption>
-              Liste des réservations du site
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Collaborateur</th>
-                <th scope="col">Zone</th>
-                <th scope="col">Espace</th>
-                <th scope="col">Date</th>
-                <th scope="col">Créneau</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (booking of bookings; track booking.id) {
+      <div class="booking-tabs" role="group" aria-label="Filtrer les réservations">
+        <button
+          type="button"
+          class="booking-tab"
+          [class.active]="activeTab === 'upcoming'"
+          [attr.aria-pressed]="activeTab === 'upcoming'"
+          (click)="selectTab('upcoming')"
+        >
+          À venir
+          <span class="tab-count">{{ upcomingBookings.length }}</span>
+        </button>
+        <button
+          type="button"
+          class="booking-tab"
+          [class.active]="activeTab === 'past'"
+          [attr.aria-pressed]="activeTab === 'past'"
+          (click)="selectTab('past')"
+        >
+          Passées
+          <span class="tab-count">{{ pastBookings.length }}</span>
+        </button>
+      </div>
+      @if (activeTab === 'upcoming') {
+        <h3 class="tab-heading">Réservations à venir</h3>
+        @if (upcomingBookings.length === 0) {
+          <p class="empty-message">
+            Aucune réservation à venir pour ce site.
+          </p>
+        } @else {
+          <div class="table-container">
+            <table>
+              <caption>Réservations du jour et futures</caption>
+              <thead>
                 <tr>
-                  <td>
-                    <div class="user-name">
-                      {{ booking.firstName }} {{ booking.lastName }}
-                    </div>
-                    <small>{{ booking.username }}</small>
-                  </td>
-                  <td>{{ booking.zoneName }}</td>
-                  <td>{{ booking.workspaceCode }}</td>
-                  <td>
-                    {{ booking.startDate | date: 'dd/MM/yyyy' }}
-                  </td>
-                  <td>
-                    <span class="slot-badge">
-                      {{ booking.slot === 'MORNING' ? 'Matin' : 'Après-midi' }}
-                    </span>
-                  </td>
+                  <th scope="col">Collaborateur</th>
+                  <th scope="col">Zone</th>
+                  <th scope="col">Espace</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Créneau</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                @for (booking of upcomingBookings; track booking.id) {
+                  <tr>
+                    <td>
+                      <div class="user-name">
+                        {{ booking.firstName }} {{ booking.lastName }}
+                      </div>
+                      <small>{{ booking.username }}</small>
+                    </td>
+                    <td>{{ booking.zoneName }}</td>
+                    <td>{{ booking.workspaceCode }}</td>
+                    <td>{{ booking.startDate | date: 'dd/MM/yyyy' }}</td>
+                    <td>
+                      <span class="slot-badge">
+                        {{ booking.slot === 'MORNING' ? 'Matin' : 'Après-midi' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else {
+        <h3 class="tab-heading">Réservations passées</h3>
+        @if (pastBookings.length === 0) {
+          <p class="empty-message">
+            Aucune réservation passée pour ce site.
+          </p>
+        } @else {
+          <div class="table-container">
+            <table>
+              <caption>Historique des réservations passées</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Collaborateur</th>
+                  <th scope="col">Zone</th>
+                  <th scope="col">Espace</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Créneau</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (booking of pastBookings; track booking.id) {
+                  <tr>
+                    <td>
+                      <div class="user-name">
+                        {{ booking.firstName }} {{ booking.lastName }}
+                      </div>
+                      <small>{{ booking.username }}</small>
+                    </td>
+                    <td>{{ booking.zoneName }}</td>
+                    <td>{{ booking.workspaceCode }}</td>
+                    <td>{{ booking.startDate | date: 'dd/MM/yyyy' }}</td>
+                    <td>
+                      <span class="slot-badge">
+                        {{ booking.slot === 'MORNING' ? 'Matin' : 'Après-midi' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
       }
     </section>
   }
