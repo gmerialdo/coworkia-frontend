@@ -46,6 +46,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/manager/bookings/manager-bookings').then(m => m.ManagerBookings)
   },
   {
+    path: 'sites/:siteId/manager/occupancy',
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'ROLE_MANAGER' },
+    loadComponent: () => import('./features/manager/occupancy/occupancy').then(m => m.Occupancy)
+  },
+  {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'

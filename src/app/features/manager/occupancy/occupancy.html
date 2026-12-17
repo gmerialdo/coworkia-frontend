@@ -1,0 +1,143 @@
+<main class="occupancy-page">
+  <header class="page-header">
+    <span class="page-label">ESPACE MANAGER</span>
+    <h1>Taux d'occupation</h1>
+    <p>
+      Consultez les statistiques d'occupation de votre établissement et suivez leur évolution.
+    </p>
+  </header>
+  <!-- OCCUPATION JOURNALIÈRE -->
+  <section id="daily" class="occupancy-section">
+    <div class="section-header">
+      <div>
+        <h2>Occupation journalière</h2>
+        <p>Consultez le taux d'occupation pour une journée.</p>
+      </div>
+      <div class="date-filter">
+        <label for="selectedDate">Date</label>
+        <input id="selectedDate" type="date" [value]="selectedDate" (change)="selectedDate = $any($event.target).value; loadDailyOccupancy()"/>
+      </div>
+    </div>
+    @if (isLoadingDaily) {
+      <p class="status-message" role="status">
+        Chargement des statistiques...
+      </p>
+    }
+    @if (dailyErrorMessage) {
+      <p class="error-message" role="alert">
+        {{ dailyErrorMessage }}
+      </p>
+    }
+    @if (dailyOccupancy; as occupancy) {
+      <div class="occupancy-summary">
+        <p>
+          Statistiques du <strong>{{ occupancy.date | date:'dd/MM/yyyy' }}</strong>
+        </p>
+        <span>
+          {{ occupancy.totalWorkspaces }} espace(s) disponibles
+          au total
+        </span>
+      </div>
+      <div class="occupancy-cards">
+        <article class="occupancy-card">
+          <h3>Matin</h3>
+          <div class="rate-value">
+            {{ occupancy.morningRate | number:'1.0-2' }} %
+          </div>
+          <p>
+            {{ occupancy.morningBookings }} réservation(s)
+          </p>
+          <progress class="progress-track" [value]="occupancy.morningRate" max="100" aria-label="Taux d'occupation du matin"></progress>
+        </article>
+        <article class="occupancy-card">
+          <h3>Après-midi</h3>
+          <div class="rate-value">
+            {{ occupancy.afternoonRate | number:'1.0-2' }} %
+          </div>
+          <p>
+            {{ occupancy.afternoonBookings }} réservation(s)
+          </p>
+          <progress class="progress-track" [value]="occupancy.afternoonRate" max="100" aria-label="Taux d'occupation de l'après-midi"></progress>
+        </article>
+        <article class="occupancy-card daily-card">
+          <h3>Journée</h3>
+          <div class="rate-value">
+            {{ occupancy.dailyRate | number:'1.0-2' }} %
+          </div>
+          <p>Taux d'occupation global</p>
+          <progress class="progress-track" [value]="occupancy.dailyRate" max="100" aria-label="Taux d'occupation journalier"></progress>
+        </article>
+      </div>
+    }
+  </section>
+  <!-- HISTORIQUE -->
+  <section id="history" class="occupancy-section history-section">
+    <div class="section-header">
+      <div>
+        <h2>Historique de l'occupation</h2>
+        <p>Suivez l'évolution de l'occupation sur une période.</p>
+      </div>
+    </div>
+    <div class="history-filters">
+      <div class="date-filter">
+        <label for="startDate">Date de début</label>
+        <input id="startDate" type="date" [value]="startDate" (change)="startDate = $any($event.target).value"/>
+      </div>
+      <div class="date-filter">
+        <label for="endDate">Date de fin</label>
+        <input id="endDate" type="date" [value]="endDate" (change)="endDate = $any($event.target).value"/>
+      </div>
+      <button type="button" class="search-button" (click)="loadHistory()" [disabled]="isLoadingHistory">
+        Consulter
+      </button>
+    </div>
+    @if (isLoadingHistory) {
+      <p class="status-message" role="status">
+        Chargement de l'historique...
+      </p>
+    }
+    @if (historyErrorMessage) {
+      <p class="error-message" role="alert">
+        {{ historyErrorMessage }}
+      </p>
+    }
+    @if (occupancyHistory; as history) {
+      @if (history.history.length === 0) {
+        <p class="empty-message">
+          Aucune donnée d'occupation pour cette période.
+        </p>
+      } @else {
+        <div class="history-summary">
+          {{ history.history.length }} journée(s) consultée(s)
+        </div>
+        <div class="table-container">
+          <table>
+            <caption>
+              Historique des taux d'occupation
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Matin</th>
+                <th scope="col">Après-midi</th>
+                <th scope="col">Journée</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (day of history.history; track day.date) {
+                <tr>
+                  <td>{{ day.date | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ day.morningRate | number:'1.0-2' }} %</td>
+                  <td>{{ day.afternoonRate | number:'1.0-2' }} %</td>
+                  <td class="daily-rate">
+                    {{ day.dailyRate | number:'1.0-2' }} %
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</main>

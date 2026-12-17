@@ -25,14 +25,20 @@
         </a>
       </article>
       <article class="dashboard-card">
-        <div class="card-icon" aria-hidden="true">📊</div>
-        <h2>Taux d'occupation</h2>
-        <p>Suivre le taux d'occupation actuel des espaces.</p>
+        <a class="dashboard-card-link" [routerLink]="['/sites', site.id, 'manager', 'occupancy']" fragment="daily">
+          <div class="card-icon" aria-hidden="true">📊</div>
+          <h2>Taux d'occupation</h2>
+          <p>Suivre le taux d'occupation journalier des espaces.</p>
+          <span class="card-action">Consulter le taux →</span>
+        </a>
       </article>
       <article class="dashboard-card">
-        <div class="card-icon" aria-hidden="true">📈</div>
-        <h2>Historique</h2>
-        <p>Consulter l'évolution du taux d'occupation.</p>
+        <a class="dashboard-card-link" [routerLink]="['/sites', site.id, 'manager', 'occupancy']" fragment="history">
+          <div class="card-icon" aria-hidden="true">📈</div>
+          <h2>Historique</h2>
+          <p>Consulter l'évolution du taux d'occupation.</p>
+          <span class="card-action">Consulter l'historique →</span>
+        </a>
       </article>
     </section>
   }
