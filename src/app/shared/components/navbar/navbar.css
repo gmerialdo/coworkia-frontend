@@ -52,14 +52,14 @@
   padding: 9px 16px;
   border: none;
   border-radius: 6px;
-  background: #ef4444;
+  background: #dc2626;
   color: white;
   font-weight: 600;
   cursor: pointer;
 }
 
 .logout-button:hover {
-  background: #dc2626;
+  background: #b91c1c;
 }
 
 @media (max-width: 750px) {

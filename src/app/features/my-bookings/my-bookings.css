@@ -56,7 +56,7 @@
 }
 
 .booking-created {
-  color: #777;
+  color: #666;
   font-size: 13px;
   margin-top: 18px !important;
 }
@@ -98,7 +98,7 @@
 .tab-button {
   background: #f5f7f6;
   color: #244b46;
-  border: 1px solid #dce5e1;
+  border: 1px solid #66736d;
   border-radius: 8px;
   padding: 12px 24px;
   font-size: 15px;
@@ -109,7 +109,7 @@
 
 .tab-button:hover {
   background: #e4eee9;
-  border-color: #80a99a;
+  border-color: #52645b;
 }
 
 .tab-button.active {
@@ -119,7 +119,7 @@
 }
 
 .tab-button:focus-visible {
-  outline: 3px solid #80a99a;
+  outline: 3px solid #52645b;
   outline-offset: 3px;
 }
 

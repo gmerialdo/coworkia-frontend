@@ -13,7 +13,7 @@
 }
 
 .page-label {
-  color: #789486;
+  color: #66736d;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -73,7 +73,7 @@
 
 .date-filter input {
   padding: 10px 12px;
-  border: 1px solid #dce5df;
+  border: 1px solid #66736d;
   border-radius: 8px;
   color: #345b4b;
   font-size: 14px;
@@ -153,13 +153,13 @@
 }
 
 .progress-track::-webkit-progress-value {
-  background: #789486;
+  background: #66736d;
   border-radius: 10px;
   transition: width 0.3s ease;
 }
 
 .progress-track::-moz-progress-bar {
-  background: #789486;
+  background: #66736d;
   border-radius: 10px;
 }
 

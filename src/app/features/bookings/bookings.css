@@ -57,7 +57,7 @@
 }
 
 .booking-confirm-button:focus-visible {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid #1d4ed8;
   outline-offset: 3px;
 }
 
