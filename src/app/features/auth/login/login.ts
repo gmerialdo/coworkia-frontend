@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import {
   FormBuilder,
   Validators,
@@ -18,10 +18,12 @@ export class Login {
   loginForm;
   errorMessage: string = '';
   isLoading: boolean = false;
+
   constructor(
     private readonly fb: FormBuilder,
     private readonly authService: AuthService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {
     this.loginForm = this.fb.nonNullable.group({
       username: ['', Validators.required],
@@ -35,25 +37,30 @@ export class Login {
     }
     this.errorMessage = '';
     this.isLoading = true;
+    this.cdr.markForCheck();
     const credentials = this.loginForm.getRawValue();
     this.authService.login(credentials).subscribe({
       next: (response) => {
         this.isLoading = false;
-        // redirection selon le rôle
-        if (response.role === 'ROLE_MANAGER' || response.role === 'ROLE_USER') {
+        if (response.role === 'ROLE_MANAGER' ||response.role === 'ROLE_USER') {
+          this.cdr.markForCheck();
           void this.router.navigate(['/sites']);
         } else {
           this.authService.logout();
           this.errorMessage = 'Rôle utilisateur non reconnu.';
+          this.cdr.markForCheck();
         }
       },
       error: (err) => {
         this.isLoading = false;
         if (err.status === 401 || err.status === 403) {
-          this.errorMessage = 'Identifiant ou mot de passe incorrect.';
+          this.errorMessage =
+            'Identifiant ou mot de passe incorrect.';
         } else {
-          this.errorMessage = 'Impossible de contacter le serveur. Réessayez ultérieurement.';
+          this.errorMessage =
+            'Impossible de contacter le serveur. Réessayez ultérieurement.';
         }
+        this.cdr.markForCheck();
       }
     });
   }

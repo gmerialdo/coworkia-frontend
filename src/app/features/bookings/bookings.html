@@ -6,12 +6,20 @@
     <p>Créneau : <strong>{{ selectedSlot === 'MORNING' ? 'Matin' : 'Après-midi' }}</strong></p>
   </div>
   @if (errorMessage) {
-    <p class="error-message" role="alert">{{ errorMessage }}</p>
+    <p class="error-message" role="alert" aria-atomic="true">
+      {{ errorMessage }}
+    </p>
   }
   @if (bookingSuccessMessage) {
-    <output class="success-message">{{ bookingSuccessMessage }}</output>
+    <output class="success-message" aria-live="polite" aria-atomic="true">
+      {{ bookingSuccessMessage }}
+    </output>
   }
-  <button type="button" class="booking-confirm-button" (click)="confirmBooking()" [disabled]="isBookingSubmitting">
+  <button
+    type="button"
+    class="booking-confirm-button"
+    (click)="confirmBooking()"
+    [disabled]="isBookingSubmitting">
     {{ isBookingSubmitting ? 'Réservation en cours...' : 'Confirmer la réservation' }}
   </button>
 </section>
