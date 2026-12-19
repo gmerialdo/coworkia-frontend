@@ -1,4 +1,10 @@
 <main class="my-bookings">
+  @if (successMessage) {
+    <div class="success-banner" role="status">
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <span>{{ successMessage }}</span>
+    </div>
+  }
   @if (!errorMessage) {
     <header class="page-header">
       <h1>Mes réservations</h1>

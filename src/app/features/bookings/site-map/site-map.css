@@ -156,13 +156,6 @@
   font-size: 0.9rem;
 }
 
-.booking-confirmation {
-  margin-top: 24px;
-  padding: 20px;
-  background-color: #f0f7ff;
-  border-radius: 12px;
-}
-
 /* PLAN DU SITE */
 
 .site-plan {
@@ -269,6 +262,10 @@
   background: #c65c5c;
 }
 
+.selected-dot {
+  background: #2563eb;
+}
+
 /* DÉTAIL D’UNE ZONE */
 
 .zone-details {
@@ -366,6 +363,8 @@
   background: #dcfce7;
   outline: 3px solid #2563eb;
   outline-offset: 3px;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(22, 163, 74, 0.18);
 }
 
 .workspace-card.workspace-reserved {
@@ -392,13 +391,6 @@
 }
 
 /* MESSAGES */
-
-.success-message {
-  color: #176b3a;
-  background-color: #e8f5ec;
-  padding: 12px;
-  border-radius: 8px;
-}
 
 .error-message {
   color: #a32121;

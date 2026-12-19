@@ -56,6 +56,22 @@
           </div>
         }
       </section>
+      @if (isBookingMode && !isManager) {
+        <div class="availability-legend" aria-label="Légende des disponibilités">
+          <span>
+            <span class="legend-dot available-dot"></span>
+            Disponible
+          </span>
+          <span>
+            <span class="legend-dot reserved-dot"></span>
+            Réservé
+          </span>
+          <span>
+            <span class="legend-dot selected-dot"></span>
+            Sélectionné
+          </span>
+        </div>
+      }
     }
     <!-- Chargement général -->
     @if (isLoading) {
@@ -68,12 +84,6 @@
     <!-- Plan général des zones -->
     @if (!isLoading && !errorMessage && !selectedZone) {
       <section class="site-plan" aria-label="Plan des zones">
-        @if (isBookingMode && !isManager) {
-          <div class="availability-legend" aria-label="Légende des disponibilités">
-            <span><span class="legend-dot available-dot"></span> Disponible</span>
-            <span><span class="legend-dot reserved-dot"></span> Réservé</span>
-          </div>
-        }
         <div class="plan-grid">
           @for (zone of zones; track zone.id) {
             <button
@@ -119,11 +129,7 @@
           <p aria-live="polite">Actualisation des disponibilités...</p>
         }
         <!-- Liste des espaces -->
-        @if (
-          !loadingWorkspacesByZone[selectedZone.id] &&
-          !isLoadingAvailability &&
-          workspacesByZone[selectedZone.id] !== undefined
-        ) {
+        @if ( !loadingWorkspacesByZone[selectedZone.id] && workspacesByZone[selectedZone.id] !== undefined) {
           <div class="workspace-grid">
             @for (workspace of workspacesByZone[selectedZone.id]; track workspace.id) {
               <button
@@ -132,6 +138,7 @@
                 [class.workspace-available]="!isManager && isBookingMode && isAvailabilityLoaded && isWorkspaceAvailable(workspace.id)"
                 [class.workspace-reserved]="!isManager && isBookingMode && isAvailabilityLoaded && !isWorkspaceAvailable(workspace.id)"
                 [class.workspace-selected]="!isManager && selectedWorkspaceId === workspace.id"
+                [attr.aria-pressed]="selectedWorkspaceId === workspace.id"
                 [disabled]="isManager || !isBookingMode || !isAvailabilityLoaded || !isWorkspaceAvailable(workspace.id)"
                 (click)="selectWorkspace(workspace.id)"
               >

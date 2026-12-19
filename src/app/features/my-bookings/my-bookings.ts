@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MyBookingService } from '../../core/services/my-booking.service';
 import { MyBookingResponse } from '../../models/my-booking.model';
 
@@ -16,6 +16,7 @@ export class MyBookings implements OnInit {
   private readonly myBookingService = inject(MyBookingService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   siteId!: number;
 
@@ -23,15 +24,28 @@ export class MyBookings implements OnInit {
   loading = false;
   errorMessage = '';
   activeTab: 'upcoming' | 'past' = 'upcoming';
+  successMessage = '';
 
   ngOnInit(): void {
+    this.successMessage = history.state?.successMessage ?? '';
+    if (this.successMessage) {
+      setTimeout(() => {
+        this.successMessage = '';
+        this.cdr.markForCheck();
+      }, 4000);
+    }
+    history.replaceState(
+      { ...history.state, successMessage: null },
+      ''
+    );
     this.route.paramMap.subscribe(params => {
-      const siteId = Number(params.get('siteId'));
-      if (!Number.isSafeInteger(siteId) || siteId <= 0) {
-        this.errorMessage = 'Site invalide.';
+      const id = Number(params.get('siteId'));
+      if (!id || Number.isNaN(id)) {
+        this.errorMessage = 'Identifiant du site invalide.';
+        this.cdr.markForCheck();
         return;
       }
-      this.siteId = siteId;
+      this.siteId = id;
       this.loadMyBookings();
     });
   }
@@ -39,6 +53,7 @@ export class MyBookings implements OnInit {
   loadMyBookings(): void {
     this.loading = true;
     this.errorMessage = '';
+
     this.myBookingService.getMyBookings(this.siteId).subscribe({
       next: (data) => {
         this.bookings = data;
@@ -54,6 +69,7 @@ export class MyBookings implements OnInit {
           this.errorMessage =
             "Impossible de récupérer vos réservations. Veuillez réessayer.";
         }
+
         this.loading = false;
         console.error('Erreur chargement réservations :', error);
         this.cdr.markForCheck();
@@ -62,14 +78,18 @@ export class MyBookings implements OnInit {
   }
 
   get displayedBookings(): MyBookingResponse[] {
-    return this.activeTab === 'upcoming'? this.upcomingBookings : this.pastBookings;
+    return this.activeTab === 'upcoming'
+      ? this.upcomingBookings
+      : this.pastBookings;
   }
+
   selectTab(tab: 'upcoming' | 'past'): void {
     this.activeTab = tab;
   }
 
   get upcomingBookings(): MyBookingResponse[] {
     const today = this.getToday();
+
     return this.bookings
       .filter(booking => booking.startDate >= today)
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
@@ -77,6 +97,7 @@ export class MyBookings implements OnInit {
 
   get pastBookings(): MyBookingResponse[] {
     const today = this.getToday();
+
     return this.bookings
       .filter(booking => booking.startDate < today)
       .sort((a, b) => b.startDate.localeCompare(a.startDate));
@@ -84,6 +105,7 @@ export class MyBookings implements OnInit {
 
   private getToday(): string {
     const today = new Date();
+
     return [
       today.getFullYear(),
       String(today.getMonth() + 1).padStart(2, '0'),

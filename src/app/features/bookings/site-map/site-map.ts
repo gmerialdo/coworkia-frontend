@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component, inject, Output, EventEmitter, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, inject, Output, EventEmitter, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { ZoneService } from '../../../core/services/zone.service';
 import { WorkspaceService } from '../../../core/services/workspace.service';
@@ -23,7 +24,9 @@ import { Bookings } from '../../../features/bookings/bookings';
 export class SiteMap implements OnInit {
 
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly zoneService = inject(ZoneService);
   private readonly workspaceService = inject(WorkspaceService);
   private readonly availabilityService = inject(AvailabilityService);
@@ -78,6 +81,11 @@ export class SiteMap implements OnInit {
         this.siteName = site.name;
         this.isManager = this.authService.getRole() === 'ROLE_MANAGER';
         this.isSiteVerified = true;
+        if (!this.isManager) {
+          this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+            this.setBookingMode(params.get('mode') === 'booking');
+          });
+        }
         // chargement uniquement après validation de l'accès
         this.loadZones();
         this.cdr.markForCheck();
@@ -90,18 +98,31 @@ export class SiteMap implements OnInit {
   }
 
   toggleBooking(): void {
-    if (this.isManager) {
+    if (!this.isSiteVerified || this.isManager) {
       return;
     }
-    this.isBookingMode = !this.isBookingMode;
-    if (!this.isBookingMode) {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { mode: this.isBookingMode ? null : 'booking' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  private setBookingMode(isBookingMode: boolean): void {
+    if (this.isBookingMode === isBookingMode) {
+      return;
+    }
+    this.isBookingMode = isBookingMode;
+    if (isBookingMode) {
+      this.loadAvailability();
+    } else {
       this.availabilityRequestId++;
       this.isAvailabilityLoaded = false;
       this.isLoadingAvailability = false;
       this.availabilityByWorkspaceId = {};
-      return;
     }
-    this.loadAvailability();
+    this.cdr.markForCheck();
   }
 
   loadZones(): void {
@@ -156,9 +177,17 @@ export class SiteMap implements OnInit {
     );
   }
 
-  onDateChange(): void { this.loadAvailability(); }
+  onDateChange(): void {
+    this.selectedWorkspaceId = null;
+    this.errorMessage = '';
+    this.loadAvailability();
+  }
 
-  onSlotChange(): void { this.loadAvailability(); }
+  onSlotChange(): void {
+    this.selectedWorkspaceId = null;
+    this.errorMessage = '';
+    this.loadAvailability();
+  }
 
   loadAvailability(): void {
     const requestId = ++this.availabilityRequestId;
@@ -269,11 +298,7 @@ export class SiteMap implements OnInit {
   }
 
   selectWorkspace(workspaceId: number): void {
-    if (!this.isBookingMode || !this.isAvailabilityLoaded) {
-      return;
-    }
-    if (!this.selectedDate || !this.selectedSlot) {
-      this.errorMessage = 'Veuillez choisir une date et un créneau.';
+    if ( !this.isBookingMode || !this.isAvailabilityLoaded || !this.selectedDate || !this.selectedSlot) {
       return;
     }
     if (!this.isWorkspaceAvailable(workspaceId)) {
@@ -281,6 +306,7 @@ export class SiteMap implements OnInit {
     }
     this.selectedWorkspaceId = workspaceId;
     this.errorMessage = '';
+    this.cdr.markForCheck();
   }
 
   onBookingCompleted(): void {

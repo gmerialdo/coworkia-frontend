@@ -29,7 +29,6 @@ export class Bookings {
   @Output() availabilityRefreshRequested = new EventEmitter<void>();
 
   isBookingSubmitting = false;
-  bookingSuccessMessage = '';
   errorMessage = '';
 
   // confirmation de la réservation
@@ -49,14 +48,19 @@ export class Bookings {
     };
     this.isBookingSubmitting = true;
     this.errorMessage = '';
-    this.bookingSuccessMessage = '';
     this.bookingService.createBooking(this.siteId, request).subscribe({
       next: (response) => {
-        this.bookingSuccessMessage = `Réservation confirmée pour l'espace ${response.workspaceCode}.`;
         this.isBookingSubmitting = false;
         this.availabilityRefreshRequested.emit();
         this.cdr.markForCheck();
-        void this.router.navigate(['/sites', this.siteId, 'my-bookings']);
+        void this.router.navigate(
+          ['/sites', this.siteId, 'my-bookings'],
+          {
+            state:{
+              successMessage: `Réservation confirmée pour l'espace ${response.workspaceCode}.`
+            }
+          }
+        );
       },
       error: (error) => {
         this.isBookingSubmitting = false;
